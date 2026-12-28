@@ -4,6 +4,8 @@ Nightwise is a walking-route planner for the area around VIT Pune’s Bibwewadi 
 
 [Try Nightwise](https://nightwise-isqo.onrender.com/). The free Render instance may take about a minute to wake up after being idle.
 
+![Live Nightwise comparison of three walking routes from VIT Pune to VIT Girls Hostel at 8 p.m. IST](docs/nightwise-hostel-comparison.jpg)
+
 ## Try a route
 
 The app opens with **VIT Pune → Indira Nagar Bus Stop** at 8 p.m. IST. You can choose another landmark, including **VIT Girls Hostel (Laxmi Narayan)**, or set either endpoint with **Pick on map**.
