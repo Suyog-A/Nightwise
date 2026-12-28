@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111318">
+  <meta name="description" content="Compare walking routes and the evidence behind their safety scores around VIT Pune, Bibwewadi.">
+  <title>Nightwise — VIT Pune route planner</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#planner">Skip to planner</a>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="/" aria-label="Nightwise home">
+        <img class="brand-logo" src="/nightwise-logo.png" alt="">
+      </a>
+      <nav aria-label="Main navigation" class="main-nav">
+        <a href="#planner" aria-current="page">Route planner</a>
+        <a href="#evidence">Data & method</a>
+      </nav>
+      <div class="venue"><span data-icon="pin"></span> VIT Pune <span class="venue-divider"></span> Bibwewadi</div>
+    </div>
+  </header>
+
+  <main class="shell" id="planner">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow"><span></span> BIBWEWADI PILOT</p>
+        <h1 id="page-title">Plan your <em>night walk.</em></h1>
+        <p class="lede">Compare walking routes around VIT Pune and see what goes into each safety score.</p>
+      </div>
+      <button class="small-button how-button" id="how-button" type="button"><span data-icon="info"></span> How scoring works</button>
+    </section>
+
+    <form id="route-form" class="planner" aria-label="Plan a walking route">
+      <label class="field">
+        <span class="field-label">START</span>
+        <span class="select-wrap"><span class="input-icon origin-icon" data-icon="circle"></span><select id="start" aria-label="Start"></select><span class="select-arrow" data-icon="chevron"></span></span>
+      </label>
+      <button class="icon-button swap" id="swap" type="button" aria-label="Swap start and destination" title="Swap start and destination"><span data-icon="swap"></span></button>
+      <label class="field">
+        <span class="field-label">DESTINATION</span>
+        <span class="select-wrap"><span class="input-icon destination-icon" data-icon="pin"></span><select id="end" aria-label="Destination"></select><span class="select-arrow" data-icon="chevron"></span></span>
+      </label>
+      <label class="field date-field">
+        <span class="field-label">DATE</span>
+        <input type="date" id="date" aria-label="Departure date" required>
+      </label>
+      <label class="field time-field">
+        <span class="field-label">DEPARTURE <small>IST</small></span>
+        <input type="time" id="time" aria-label="Departure time in IST" required>
+      </label>
+      <button class="primary-button" id="compare" type="submit">Compare routes <span data-icon="arrow"></span></button>
+    </form>
+    <p class="notice error" id="message" role="status" hidden></p>
+
+    <section class="dashboard" aria-label="Map and route comparison">
+      <section class="map-panel" aria-labelledby="map-title">
+        <div class="map-header">
+          <div class="panel-title"><span class="panel-icon" data-icon="map"></span><h2 id="map-title">Route map</h2></div>
+          <button class="small-button map-button" id="pick" type="button" aria-pressed="false"><span data-icon="crosshair"></span> Pick on map</button>
+        </div>
+        <div class="map-viewport" id="map-viewport">
+          <svg id="map" aria-label="Interactive map of mapped streets and walking routes in Bibwewadi" role="img">
+            <g id="base-map"></g><g id="incident-areas"></g><g id="map-labels"></g><g id="map-pois"></g><g id="map-routes"></g><g id="map-markers"></g>
+          </svg>
+          <div class="map-action" id="map-tip" hidden>
+            <span id="map-tip-text"></span>
+            <button class="icon-button" id="pick-cancel" aria-label="Cancel map picking"><span data-icon="close"></span></button>
+          </div>
+          <div class="map-controls" aria-label="Map controls">
+            <div class="zoom-controls">
+              <button class="icon-button" id="zoom-in" type="button" aria-label="Zoom in"><span data-icon="plus"></span></button>
+              <button class="icon-button" id="zoom-out" type="button" aria-label="Zoom out"><span data-icon="minus"></span></button>
+            </div>
+            <button class="icon-button" id="fit" type="button" aria-label="Fit routes on map" title="Fit routes on map"><span data-icon="focus"></span></button>
+            <button class="icon-button" id="poi-toggle" type="button" aria-label="Show nearby business and lighting points" aria-pressed="false" title="Show evidence points"><span data-icon="layers"></span></button>
+          </div>
+          <div class="map-compass" aria-hidden="true"><span>N</span><span data-icon="north"></span></div>
+          <div class="map-bottom">
+            <div class="map-scale" id="map-scale">100 m</div>
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+          </div>
+        </div>
+        <p id="incident-map-key" class="incident-map-key" hidden>Dashed ring shows the report radius. Route-colored dots mark the closest points.</p>
+        <div class="map-legend">
+          <div id="route-legend"></div><span class="map-mode"><span data-icon="walk"></span> Walking</span>
+        </div>
+      </section>
+
+      <section class="results" aria-labelledby="results-title">
+        <div class="results-heading">
+          <div>
+            <h2 id="results-title">Route options</h2>
+            <p id="route-count" role="status" aria-live="polite">Loading local routes…</p>
+          </div>
+          <span class="results-icon" data-icon="signpost"></span>
+        </div>
+        <div id="route-results" class="route-results"></div>
+        <p class="results-note"><span data-icon="info"></span><span>Scores compare available evidence. Actual conditions can change.</span></p>
+      </section>
+    </section>
+
+    <section class="evidence-panel" id="evidence" aria-labelledby="evidence-title">
+      <div class="evidence-head">
+        <div class="panel-title"><span class="panel-icon" data-icon="layers"></span><div><h2 id="evidence-title">What shapes the score</h2><p id="evidence-heading-detail">Select a route to inspect its evidence.</p></div></div>
+        <a href="#source-notes" class="quiet-link">View data sources <span data-icon="diagonal"></span></a>
+      </div>
+      <div id="factor-comparison" class="factor-comparison"></div>
+      <div id="factor-grid" class="factor-grid"></div>
+    </section>
+
+    <details class="sources-panel" id="source-notes">
+      <summary><span>Data &amp; scoring method</span><span data-icon="chevron"></span></summary>
+      <div class="sources-content">
+        <div id="inventory-summary" class="inventory-summary"></div>
+        <p>Scores use route-length evidence for lighting, road width, footways and surface. Business hours are evaluated at estimated passing time in Pune. Incident deductions decrease with the age of the report and the distance from the reported location. Area-wide reports remain source context.</p>
+        <p>Unknown inputs use a conservative 32/100 fallback. Evidence quality discounts estimates and limits how much they move that fallback. The safety score is a comparison index, and evidence coverage describes the strength of the available inputs.</p>
+        <p>The pilot has no field surveys, live traffic counts, continuous accessibility survey, or verified lamp operating feed. Navigation follows a local OpenStreetMap snapshot and route access may vary.</p>
+        <ul id="sources-list"></ul>
+      </div>
+    </details>
+  </main>
+
+  <footer class="shell footer"><span>Nightwise <span class="subtle-dot"></span> Bibwewadi walking pilot</span><span id="snapshot-date"></span></footer>
+
+  <dialog class="loading-screen welcome-screen" id="welcome-screen" aria-labelledby="welcome-title" aria-describedby="welcome-status">
+    <div class="loading-content">
+      <img class="welcome-mark" src="/icon.svg" width="88" height="88" alt="">
+      <h2 class="loading-title" id="welcome-title" tabindex="-1" autofocus>Welcome to <em>Nightwise</em></h2>
+      <p id="welcome-status">Loading the Bibwewadi walking map and safety data.</p>
+      <div class="loading-track" aria-hidden="true"><span></span></div>
+    </div>
+  </dialog>
+
+  <dialog class="loading-screen search-screen" id="search-screen" aria-labelledby="search-title" aria-describedby="search-status">
+    <div class="loading-content">
+      <svg class="search-graphic" viewBox="0 0 160 96" aria-hidden="true">
+        <rect x="1" y="1" width="158" height="94" rx="15"/>
+        <path class="search-grid" d="M15 32h130m-130 32h130M48 14v68m32-68v68m32-68v68"/>
+        <path class="search-alternative" d="M22 71h19l16-19V31h36l17-12h28M22 71h71l15-13V34l30-15"/>
+        <path class="search-route" d="M22 71h21l15-15h33l16-18h16l15-19"/>
+        <circle class="search-point" cx="22" cy="71" r="4"/>
+        <circle class="search-point" cx="138" cy="19" r="4"/>
+      </svg>
+      <h2 class="loading-title" id="search-title" tabindex="-1" autofocus>Finding you the <em>safest route</em></h2>
+      <p id="search-status">Ranking walking options using available safety evidence.</p>
+      <div class="loading-track" aria-hidden="true"><span></span></div>
+    </div>
+  </dialog>
+
+  <dialog id="method-dialog" aria-labelledby="method-title">
+    <div class="dialog-head"><h2 id="method-title">How scoring works</h2><button class="icon-button" id="method-close" type="button" aria-label="Close scoring explanation"><span data-icon="close"></span></button></div>
+    <p>Every mapped route gets a 0–100 safety score. Higher scores indicate more favorable mapped conditions, with sparse evidence keeping the score close to the conservative baseline.</p>
+    <dl class="weights"><div><dt>Street lighting</dt><dd>32%</dd></div><div><dt>Shops & activity</dt><dd>25%</dd></div><div><dt>Road width</dt><dd>18%</dd></div><div><dt>Footways & crossings</dt><dd>15%</dd></div><div><dt>Walking surface</dt><dd>10%</dd></div></dl>
+    <p>Dated location-linked incident reports can reduce an index by up to eight points. Check the factor details for evidence coverage, estimates and source links.</p>
+    <button class="small-button dialog-button" id="method-sources" type="button">See data and method <span data-icon="arrow"></span></button>
+  </dialog>
+</body>
+</html>
